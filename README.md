@@ -58,6 +58,11 @@ Navigate to **http://localhost:5000**
 | Price Counters | JS `requestAnimationFrame` with eased interpolation |
 | Skeleton Loading | CSS shimmer gradient animation |
 
+## 📸 Screenshot
+
+  <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/fb576a8c-5add-457b-afe5-9766cab6f565" />
+
+
 ## ⚠️ Notes
 
 - Amazon may rate-limit or block automated requests. Use responsibly.
