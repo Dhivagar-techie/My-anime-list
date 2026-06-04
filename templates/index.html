@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search and compare Amazon India products with a stunning 3D interface. Find the best deals with real-time pricing in INR.">
+    <title>ShopLens India — Amazon Product Search</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+</head>
+<body>
+
+    <!-- Animated Background Orbs -->
+    <div class="bg-gradient-orbs">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <!-- Particle Canvas -->
+    <canvas class="bg-canvas" id="particleCanvas"></canvas>
+
+    <div class="app-container">
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-container">
+            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Theme">
+                <svg class="sun-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Hero Section -->
+        <header class="hero">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                Amazon India — Live Search
+            </div>
+            <h1>
+                Discover Products on<br>
+                <span class="gradient-text">Amazon India</span>
+            </h1>
+            <p class="subtitle">
+                Search millions of products with real-time pricing in ₹ INR.
+                Beautiful 3D cards, smooth animations, instant results.
+            </p>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-card" id="searchCard">
+                <form class="search-form" id="searchForm" onsubmit="handleSearch(event)">
+                    <div class="search-row">
+                        <div class="input-group" style="flex: 3;">
+                            <label for="searchInput">Product Name</label>
+                            <input
+                                type="text"
+                                id="searchInput"
+                                class="input-field search-input"
+                                placeholder="Search for laptops, headphones, phones..."
+                                required
+                                autocomplete="off"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="price-row">
+                        <div class="input-group">
+                            <label for="priceFrom"><span class="currency-symbol">₹</span> Min Price</label>
+                            <input
+                                type="number"
+                                id="priceFrom"
+                                class="input-field"
+                                placeholder="0"
+                                min="0"
+                            >
+                        </div>
+                        <div class="input-group">
+                            <label for="priceTo"><span class="currency-symbol">₹</span> Max Price</label>
+                            <input
+                                type="number"
+                                id="priceTo"
+                                class="input-field"
+                                placeholder="100000"
+                                min="0"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary" id="searchBtn">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <span id="searchBtnText">Search Amazon India</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearAll()">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Stats Bar (shown after search) -->
+        <div class="stats-bar hidden" id="statsBar">
+            <div class="stat-item">
+                <span class="stat-value" id="statCount">0</span>
+                <span class="stat-label">Products Found</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statMinPrice">₹0</span>
+                <span class="stat-label">Lowest Price</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statMaxPrice">₹0</span>
+                <span class="stat-label">Highest Price</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statAvgPrice">₹0</span>
+                <span class="stat-label">Average Price</span>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection">
+            <!-- Skeleton Loading (shown during search) -->
+            <div class="skeleton-grid hidden" id="skeletonLoader">
+                <!-- Generated by JS -->
+            </div>
+
+            <!-- Results Container -->
+            <div id="resultsContainer"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with ✨ by ShopLens — Prices sourced from Amazon India (amazon.in)</p>
+        </footer>
+
+    </div>
+
+    <script>
+    // ============================================
+    // PARTICLE BACKGROUND ANIMATION
+    // ============================================
+    (function initParticles() {
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animFrameId;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                size: Math.random() * 2 + 0.5,
+                opacity: Math.random() * 0.3 + 0.1,
+                hue: Math.random() > 0.5 ? 260 : 30, // violet or amber
+            };
+        }
+
+        function init() {
+            resize();
+            particles = Array.from({ length: 60 }, createParticle);
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${p.hue}, 70%, 60%, ${p.opacity})`;
+                ctx.fill();
+            });
+
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(139, 92, 246, ${0.05 * (1 - dist / 150)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            animFrameId = requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        init();
+    })();
+
+    // ============================================
+    // 3D CARD TILT EFFECT
+    // ============================================
+    function init3DTilt(card) {
+        const shine = card.querySelector('.card-shine');
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -8;
+            const rotateY = ((x - centerX) / centerX) * 8;
+
+            card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+            // Update shine position
+            if (shine) {
+                shine.style.setProperty('--shine-x', `${(x / rect.width) * 100}%`);
+                shine.style.setProperty('--shine-y', `${(y / rect.height) * 100}%`);
+            }
+
+            // Update glow position on card
+            card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+            card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
+    }
+
+    // ============================================
+    // SEARCH CARD GLOW TRACKING
+    // ============================================
+    const searchCard = document.getElementById('searchCard');
+    searchCard.addEventListener('mousemove', (e) => {
+        const rect = searchCard.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        searchCard.style.setProperty('--mouse-x', `${x}%`);
+        searchCard.style.setProperty('--mouse-y', `${y}%`);
+    });
+
+    // ============================================
+    // BUTTON RIPPLE EFFECT
+    // ============================================
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+    });
+
+    // ============================================
+    // FORMAT PRICE IN INR
+    // ============================================
+    function formatINR(amount) {
+        if (amount === null || amount === undefined) return '₹N/A';
+        return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+        }).format(amount);
+    }
+
+    // ============================================
+    // ANIMATED COUNTER
+    // ============================================
+    function animateCounter(element, target, prefix = '', duration = 1200) {
+        const start = 0;
+        const startTime = performance.now();
+
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // Ease out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = Math.round(start + (target - start) * eased);
+
+            if (prefix === '₹') {
+                element.textContent = formatINR(current);
+            } else {
+                element.textContent = prefix + current.toLocaleString('en-IN');
+            }
+
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            }
+        }
+        requestAnimationFrame(update);
+    }
+
+    // ============================================
+    // SHOW SKELETON LOADER
+    // ============================================
+    function showSkeletons() {
+        const loader = document.getElementById('skeletonLoader');
+        loader.innerHTML = '';
+        for (let i = 0; i < 6; i++) {
+            const card = document.createElement('div');
+            card.className = 'skeleton-card';
+            card.style.animationDelay = `${i * 0.1}s`;
+            card.innerHTML = `
+                <div class="skeleton-line medium"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line price"></div>
+                <div class="skeleton-line button"></div>
+            `;
+            loader.appendChild(card);
+        }
+        loader.classList.remove('hidden');
+    }
+
+    function hideSkeletons() {
+        document.getElementById('skeletonLoader').classList.add('hidden');
+    }
+
+    // ============================================
+    // RENDER PRODUCT CARDS
+    // ============================================
+    function renderProducts(products) {
+        const container = document.getElementById('resultsContainer');
+        container.innerHTML = '';
+
+        if (!products || products.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">🔍</div>
+                    <h3>No Products Found</h3>
+                    <p>Try adjusting your search query or price range to find more results.</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Results header
+        const header = document.createElement('div');
+        header.className = 'results-header';
+        header.innerHTML = `
+            <div>
+                <h2>Search Results</h2>
+                <span class="results-count">${products.length} product${products.length !== 1 ? 's' : ''} found on Amazon India</span>
+            </div>
+        `;
+        container.appendChild(header);
+
+        // Product grid
+        const grid = document.createElement('div');
+        grid.className = 'product-grid';
+
+        products.forEach((product, index) => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.style.animationDelay = `${index * 0.08}s`;
+
+            // Parse the price
+            const priceNum = typeof product['Price (INR)'] === 'number'
+                ? product['Price (INR)']
+                : parseFloat(String(product['Price (INR)']).replace(/[^\d.]/g, ''));
+
+            card.innerHTML = `
+                <div class="card-shine"></div>
+                <div class="card-header">
+                    <div class="card-rank">${index + 1}</div>
+                </div>
+                <div class="card-image-container">
+                    ${product.Photo ? `<img src="${escapeHtml(product.Photo)}" alt="${escapeHtml(product.Title)}" class="card-image" loading="lazy">` : `<div class="card-image-placeholder">📷</div>`}
+                </div>
+                <div class="card-title">${escapeHtml(product.Title)}</div>
+                <div class="card-price">
+                    <span class="currency">₹</span>
+                    <span class="amount" data-target="${priceNum || 0}">${priceNum ? priceNum.toLocaleString('en-IN') : 'N/A'}</span>
+                </div>
+                <div class="card-actions">
+                    <a href="${escapeHtml(product.Link)}" target="_blank" rel="noopener noreferrer" class="card-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                        View on Amazon.in
+                    </a>
+                </div>
+            `;
+
+            grid.appendChild(card);
+
+            // Trigger cascade animation after a small delay
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    card.classList.add('animate-in');
+                    init3DTilt(card);
+                }, index * 80);
+            });
+        });
+
+        container.appendChild(grid);
+
+        // Update stats
+        updateStats(products);
+    }
+
+    // ============================================
+    // UPDATE STATS BAR
+    // ============================================
+    function updateStats(products) {
+        const statsBar = document.getElementById('statsBar');
+        statsBar.classList.remove('hidden');
+        statsBar.classList.add('flex-visible');
+
+        const prices = products
+            .map(p => typeof p['Price (INR)'] === 'number'
+                ? p['Price (INR)']
+                : parseFloat(String(p['Price (INR)']).replace(/[^\d.]/g, '')))
+            .filter(p => !isNaN(p) && p > 0);
+
+        const count = products.length;
+        const minPrice = prices.length ? Math.min(...prices) : 0;
+        const maxPrice = prices.length ? Math.max(...prices) : 0;
+        const avgPrice = prices.length ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : 0;
+
+        animateCounter(document.getElementById('statCount'), count, '', 800);
+        animateCounter(document.getElementById('statMinPrice'), minPrice, '₹', 1200);
+        animateCounter(document.getElementById('statMaxPrice'), maxPrice, '₹', 1200);
+        animateCounter(document.getElementById('statAvgPrice'), avgPrice, '₹', 1200);
+    }
+
+    // ============================================
+    // SEARCH HANDLER
+    // ============================================
+    let lastSearchResults = null;
+
+    async function handleSearch(e) {
+        e.preventDefault();
+
+        const query = document.getElementById('searchInput').value.trim();
+        const priceFrom = document.getElementById('priceFrom').value;
+        const priceTo = document.getElementById('priceTo').value;
+
+        if (!query) return;
+
+        // Update button state
+        const btn = document.getElementById('searchBtn');
+        const btnText = document.getElementById('searchBtnText');
+        btn.disabled = true;
+        btnText.innerHTML = '<span class="spinner"></span> Searching...';
+
+        // Show skeletons
+        document.getElementById('resultsContainer').innerHTML = '';
+        document.getElementById('statsBar').classList.add('hidden');
+        showSkeletons();
+
+        try {
+            const params = new URLSearchParams({ query });
+            if (priceFrom) params.append('price_from', priceFrom);
+            if (priceTo) params.append('price_to', priceTo);
+
+            const response = await fetch(`/api/search?${params}`);
+            const data = await response.json();
+
+            hideSkeletons();
+
+            if (data.error) {
+                document.getElementById('resultsContainer').innerHTML = `
+                    <div class="error-state">
+                        <h3>⚠️ Search Failed</h3>
+                        <p>${escapeHtml(data.error)}</p>
+                    </div>
+                `;
+            } else {
+                lastSearchResults = data.products;
+                renderProducts(data.products);
+            }
+        } catch (err) {
+            hideSkeletons();
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="error-state">
+                    <h3>⚠️ Connection Error</h3>
+                    <p>Could not connect to the server. Please make sure the server is running and try again.</p>
+                </div>
+            `;
+        } finally {
+            btn.disabled = false;
+            btnText.innerHTML = `
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                Search Amazon India
+            `;
+        }
+    }
+
+    // ============================================
+    // THEME SWITCHER
+    // ============================================
+    function toggleTheme() {
+        const body = document.body;
+        const sunIcon = document.querySelector('.sun-icon');
+        const moonIcon = document.querySelector('.moon-icon');
+        
+        body.classList.toggle('light-theme');
+        const isLight = body.classList.contains('light-theme');
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        
+        if (isLight) {
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+        } else {
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        }
+    }
+
+    // Initialize Theme
+    (function initTheme() {
+        const savedTheme = localStorage.getItem('theme');
+        const body = document.body;
+        const sunIcon = document.querySelector('.sun-icon');
+        const moonIcon = document.querySelector('.moon-icon');
+        
+        if (savedTheme === 'light') {
+            body.classList.add('light-theme');
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+        } else {
+            body.classList.remove('light-theme');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        }
+    })();
+
+    // ============================================
+    // CLEAR ALL
+    // ============================================
+    function clearAll() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('priceFrom').value = '';
+        document.getElementById('priceTo').value = '';
+        document.getElementById('resultsContainer').innerHTML = '';
+        document.getElementById('statsBar').classList.add('hidden');
+        lastSearchResults = null;
+        hideSkeletons();
+    }
+
+    // ============================================
+    // UTILITY: Escape HTML
+    // ============================================
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    // ============================================
+    // KEYBOARD SHORTCUT: Ctrl+K to focus search
+    // ============================================
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            document.getElementById('searchInput').focus();
+        }
+    });
+    </script>
+
+</body>
+</html>
