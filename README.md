@@ -5,6 +5,8 @@ A premium web-based Amazon India product search tool with a stunning 3D UI, smoo
 ![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square)
 ![Flask](https://img.shields.io/badge/Flask-3.0-green?style=flat-square)
 
+🔗 https://amazon-web-scarping.onrender.com/
+
 ## ✨ Features
 
 - **Direct Amazon.in Scraping** — Searches Amazon India for native INR pricing (no exchange rate conversion)
